@@ -1,17 +1,22 @@
 import { Sequelize } from "sequelize";
-import dotenv from "dotenv";
+import { readEnvironment } from "./environment.js";
 
-dotenv.config();
+const env = readEnvironment();
 
-const sequelize = new Sequelize(process.env.DB_NAME || "plataforma_industrial", process.env.DB_USER || "root", process.env.DB_PASSWORD || "", {
-  host: process.env.DB_HOST || "127.0.0.1",
-  port: Number(process.env.DB_PORT || 3306),
-  dialect: "mysql",
-  logging: false,
-  define: {
-    timestamps: true,
-    underscored: true,
+const sequelize = new Sequelize(
+  env.database.name,
+  env.database.username,
+  env.database.password,
+  {
+    host: env.database.host,
+    port: env.database.port,
+    dialect: "mysql",
+    logging: false,
+    define: {
+      timestamps: true,
+      underscored: true,
+    },
   },
-});
+);
 
 export default sequelize;

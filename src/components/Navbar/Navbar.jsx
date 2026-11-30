@@ -1,55 +1,59 @@
-import { Bell, ChevronDown, Search } from "lucide-react";
+import { useState } from "react";
+import { Bell, Search, ChevronDown } from "lucide-react";
+import useAuth from "../../hooks/useAuth.js";
 
 function Navbar() {
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  const { user } = useAuth();
+  const userName = user?.name || "Utilizador";
+  const userRole = user?.roles?.join(", ") || "Sem função";
+
   return (
-    <header
-      className="topbar"
-      style={{
-        backgroundImage: `
-          linear-gradient(
-            90deg,
-            rgba(5, 15, 30, 0.94),
-            rgba(8, 25, 45, 0.78)
-          ),
-          url("/src/assets/img/nathan-forbes-58uZ3FW7FB4-unsplash.jpg");
-        `,
-        backgroundSize: "cover",
-        backgroundPosition: "center 45%",
-        backgroundRepeat: "no-repeat",
-      }}
-    >
+    <header className="topbar">
+      {/* BARRA DE PESQUISA RÁPIDA */}
       <div className="topbar-left">
         <div className="topbar-search">
           <Search size={16} />
           <input
             type="text"
-            placeholder="Pesquisar módulo, operação ou alerta"
+            placeholder="Pesquisar equipamentos, ordens, registos..."
+            aria-label="Pesquisa rápida no sistema"
           />
         </div>
       </div>
 
+      {/* ESTADO, NOTIFICAÇÕES E PERFIL */}
       <div className="topbar-right">
-        <span className="status-dot" aria-label="Sistema online" />
-        <span>Operacional</span>
+        <div className="system-status-badge" title="Estado dos serviços do sistema">
+          <span className="status-dot" />
+          <span>Sistema Operacional</span>
+        </div>
 
         <button
           type="button"
           className="notification-button"
-          aria-label="Notificações"
+          aria-label="Ver notificações"
+          onClick={() => {
+            setShowNotifications(!showNotifications);
+            alert("Notificações: 2 intervenções técnicas agendadas para hoje.");
+          }}
+          title="Notificações"
         >
-          <Bell size={17} />
+          <Bell size={18} />
+          <span className="notification-badge">2</span>
         </button>
 
-        <div className="top-user">
-          <div className="top-avatar">AD</div>
-
-          <div>
-            <strong>Admin</strong>
-            <small>Supervisor</small>
+        <div className="top-user" title={`Sessão iniciada como: ${userName}`}>
+          <div className="top-avatar">
+            {userName.substring(0, 2).toUpperCase()}
           </div>
+          <div className="top-user-info">
+            <strong>{userName}</strong>
+            <small>{userRole}</small>
+          </div>
+          <ChevronDown size={14} style={{ opacity: 0.5 }} />
         </div>
-
-        <ChevronDown size={15} />
       </div>
     </header>
   );

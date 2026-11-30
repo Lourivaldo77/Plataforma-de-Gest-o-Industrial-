@@ -1,12 +1,22 @@
+import "dotenv/config";
+import { assertRuntimeEnvironment } from "./config/environment.js";
+import { logger } from "./infrastructure/logging/logger.js";
 import app from "./app.js";
-import syncDatabase from "./config/init-db.js";
+import syncDatabase from "./infrastructure/database/init-db.js";
 
-const PORT = Number(process.env.PORT || 4000);
+const env = assertRuntimeEnvironment();
+const PORT = env.port;
 
-(async () => {
-  await syncDatabase();
+await syncDatabase();
 
-  app.listen(PORT, () => {
-    console.log(`Backend rodando em http://localhost:${PORT}`);
-  });
-})();
+app.listen(PORT, () => {
+  logger.info(`Servidor iniciado em http://localhost:${PORT} [${env.nodeEnv}]`);
+  console.log(`
+    ===================================
+       GESTÃO INDUSTRIAL API
+    ===================================
+       Servidor: http://localhost:${PORT}
+       Ambiente: ${env.nodeEnv}
+    ===================================
+  `);
+});

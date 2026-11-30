@@ -1,191 +1,283 @@
+import { useState } from "react";
+import ProtectedComponent from "../components/ProtectedComponent.jsx";
+import {
+  Search,
+  Plus,
+  ArrowRight,
+} from "lucide-react";
+
 const moduleContent = {
   Equipamentos: {
     stats: [
-      { label: "Ativos em operação", value: "184", hint: "Unidades monitorizadas" },
-      { label: "Disponibilidade", value: "98.4%", hint: "Últimas 24h" },
-      { label: "Manutenções pendentes", value: "13", hint: "Planeadas esta semana" },
+      { label: "Ativos Monitorizados", value: "248", hint: "Turbinas, bombas e vasos" },
+      { label: "Disponibilidade Global", value: "98.4%", hint: "Últimas 24 horas" },
+      { label: "Manutenções Agendadas", value: "18", hint: "Planeadas esta semana" },
     ],
     rows: [
-      { id: "EQ-104", description: "Compressor principal A1", date: "03/11/2026", status: "Activo", tone: "success" },
-      { id: "EQ-219", description: "Bomba de refrigeração B2", date: "02/11/2026", status: "Em revisão", tone: "warning" },
-      { id: "EQ-331", description: "Linha de produção L-07", date: "01/11/2026", status: "Standby", tone: "neutral" },
+      { id: "TURB-101", description: "Turbina a gás principal", date: "04/11/2026", status: "Operacional", tone: "success" },
+      { id: "PMP-204", description: "Bomba de injeção de alta pressão", date: "03/11/2026", status: "Em Revisão", tone: "warning" },
+      { id: "SEP-012", description: "Separador trifásico óleo/gás/água", date: "02/11/2026", status: "Operacional", tone: "success" },
+      { id: "VLV-009", description: "Válvula de fecho de emergência", date: "01/11/2026", status: "Standby", tone: "neutral" },
+      { id: "COMP-302", description: "Compressor centrífugo de gás", date: "31/10/2026", status: "Operacional", tone: "success" },
     ],
   },
-  Manutenção: {
+  "Manutenção": {
     stats: [
-      { label: "Ordens abertas", value: "26", hint: "Ações em curso" },
-      { label: "Execução semanal", value: "87%", hint: "Meta atingida" },
-      { label: "Tempo médio", value: "4.2h", hint: "Por intervenção" },
+      { label: "Ordens de Serviço Abertas", value: "18", hint: "Preventivas e corretivas" },
+      { label: "Tempo Médio de Resolução", value: "3.4h", hint: "Tempo médio por ação" },
+      { label: "Conformidade do Plano", value: "96.2%", hint: "Intervenções no prazo" },
     ],
     rows: [
-      { id: "MT-042", description: "Troca de correias de transmissão", date: "04/11/2026", status: "Programada", tone: "warning" },
-      { id: "MT-081", description: "Calibração de sensores", date: "04/11/2026", status: "Concluída", tone: "success" },
-      { id: "MT-109", description: "Inspeção de válvulas", date: "03/11/2026", status: "Pendente", tone: "neutral" },
-    ],
-  },
-  "Cibersegurança": {
-    stats: [
-      { label: "Eventos monitorizados", value: "1.482", hint: "Últimas 24h" },
-      { label: "Incidentes críticos", value: "03", hint: "Ações prioritárias" },
-      { label: "Patchs concluídos", value: "96%", hint: "Vulnerabilidades" },
-    ],
-    rows: [
-      { id: "CS-018", description: "Bloqueio de IP suspeita", date: "03/11/2026", status: "Mitigado", tone: "success" },
-      { id: "CS-043", description: "Atualização de endpoint", date: "02/11/2026", status: "Em progresso", tone: "warning" },
-      { id: "CS-057", description: "Análise de firewall", date: "01/11/2026", status: "Aguardando", tone: "neutral" },
+      { id: "OS-402", description: "Substituição de selos mecânicos na bomba B-12", date: "04/11/2026", status: "Programada", tone: "warning" },
+      { id: "OS-398", description: "Calibração de sensores de pressão", date: "04/11/2026", status: "Concluída", tone: "success" },
+      { id: "OS-385", description: "Ensaio não destrutivo por ultrassom na linha", date: "03/11/2026", status: "Concluída", tone: "success" },
+      { id: "OS-370", description: "Revisão e limpeza de permutadores de calor", date: "02/11/2026", status: "Pendente", tone: "neutral" },
     ],
   },
   Incidentes: {
     stats: [
-      { label: "Alertas ativos", value: "09", hint: "Com risco operacional" },
-      { label: "Tempo de resposta", value: "18m", hint: "Média do turno" },
-      { label: "Resolvidos", value: "76%", hint: "No mês" },
+      { label: "Incidentes Ativos", value: "07", hint: "Classificados por prioridade" },
+      { label: "Tempo Médio de Resposta", value: "14m", hint: "Meta < 20 minutos" },
+      { label: "Taxa de Resolução", value: "94.8%", hint: "Últimos 30 dias" },
     ],
     rows: [
-      { id: "IC-230", description: "Interrupção curta em linha 2", date: "04/11/2026", status: "Em análise", tone: "warning" },
-      { id: "IC-187", description: "Falha de comunicação SCADA", date: "04/11/2026", status: "Resolvido", tone: "success" },
-      { id: "IC-142", description: "Alerta de temperatura", date: "03/11/2026", status: "Aberto", tone: "neutral" },
-    ],
-  },
-  OSINT: {
-    stats: [
-      { label: "Fontes monitoradas", value: "64", hint: "Feeds ativos" },
-      { label: "Sinais relevantes", value: "17", hint: "Últimas 48h" },
-      { label: "Cobertura", value: "92%", hint: "Região analisada" },
-    ],
-    rows: [
-      { id: "OS-011", description: "Monitoramento de ameaças digitais", date: "04/11/2026", status: "Em alerta", tone: "warning" },
-      { id: "OS-022", description: "Comparação de indicadores públicos", date: "03/11/2026", status: "Validado", tone: "success" },
-      { id: "OS-034", description: "Fluxos de mídia concorrente", date: "02/11/2026", status: "Arquivado", tone: "neutral" },
-    ],
-  },
-  Workflows: {
-    stats: [
-      { label: "Fluxos ativos", value: "42", hint: "Automatizações em uso" },
-      { label: "Execuções hoje", value: "318", hint: "Processos disparados" },
-      { label: "Sucesso", value: "99.1%", hint: "Semanas anteriores" },
-    ],
-    rows: [
-      { id: "WF-002", description: "Aprovação de manutenção crítica", date: "04/11/2026", status: "Em execução", tone: "warning" },
-      { id: "WF-067", description: "Relatório de incidentes", date: "04/11/2026", status: "Concluído", tone: "success" },
-      { id: "WF-119", description: "Validação de segurança", date: "03/11/2026", status: "Pendente", tone: "neutral" },
+      { id: "INC-230", description: "Oscilação de pressão no coletor principal", date: "04/11/2026", status: "Em Análise", tone: "warning" },
+      { id: "INC-187", description: "Perda temporária de sinal no sensor de fluxo", date: "04/11/2026", status: "Resolvido", tone: "success" },
+      { id: "INC-142", description: "Alerta de temperatura no redutor do compressor", date: "03/11/2026", status: "Resolvido", tone: "success" },
+      { id: "INC-099", description: "Falha de comunicação no gateway local", date: "02/11/2026", status: "Resolvido", tone: "success" },
     ],
   },
   Execuções: {
     stats: [
-      { label: "Operações hoje", value: "144", hint: "Ordenadas por turno" },
-      { label: "Conclusão", value: "91%", hint: "No turno atual" },
-      { label: "Intervenções urgentes", value: "06", hint: "Prioridade máxima" },
+      { label: "Rotinas Executadas Hoje", value: "144", hint: "Processos e rondas" },
+      { label: "Conclusão com Sucesso", value: "98.5%", hint: "Sem não-conformidades" },
+      { label: "Ações Pendentes", value: "04", hint: "Turno atual" },
     ],
     rows: [
-      { id: "EX-011", description: "Procedimento de arranque", date: "04/11/2026", status: "Concluído", tone: "success" },
-      { id: "EX-049", description: "Troca de reagente em linha 3", date: "04/11/2026", status: "Em curso", tone: "warning" },
-      { id: "EX-086", description: "Inspeção de rotina", date: "03/11/2026", status: "Planeado", tone: "neutral" },
+      { id: "EX-101", description: "Procedimento de arranque de unidade", date: "04/11/2026", status: "Concluído", tone: "success" },
+      { id: "EX-089", description: "Verificação de níveis de fluídos e lubrificação", date: "04/11/2026", status: "Em Curso", tone: "warning" },
+      { id: "EX-065", description: "Inspeção diária dos manómetros de pressão", date: "03/11/2026", status: "Concluído", tone: "success" },
+      { id: "EX-042", description: "Teste de resposta do alarme sonoro de emergência", date: "02/11/2026", status: "Concluído", tone: "success" },
     ],
   },
   Relatórios: {
     stats: [
-      { label: "Relatórios emitidos", value: "128", hint: "Últimos 30 dias" },
-      { label: "Templates ativos", value: "26", hint: "Customizados" },
-      { label: "Exportações", value: "94%", hint: "Entregues no prazo" },
+      { label: "Relatórios Emitidos", value: "128", hint: "Últimos 30 dias" },
+      { label: "Modelos Ativos", value: "24", hint: "Modelos homologados" },
+      { label: "Emissões Automáticas", value: "98%", hint: "Processamento diário" },
     ],
     rows: [
-      { id: "RP-300", description: "Resumo operacional diário", date: "04/11/2026", status: "Publicado", tone: "success" },
-      { id: "RP-245", description: "Análise de disponibilidade", date: "03/11/2026", status: "Em revisão", tone: "warning" },
-      { id: "RP-180", description: "Relatório de segurança", date: "02/11/2026", status: "Arquivado", tone: "neutral" },
+      { id: "REP-300", description: "Resumo diário de operações e produção", date: "04/11/2026", status: "Publicado", tone: "success" },
+      { id: "REP-245", description: "Relatório de disponibilidade e OEE", date: "03/11/2026", status: "Em Revisão", tone: "warning" },
+      { id: "REP-180", description: "Auditoria mensal de segurança física e lógica", date: "02/11/2026", status: "Concluído", tone: "success" },
+      { id: "REP-110", description: "Consumo de utilidades e eficiência energética", date: "01/11/2026", status: "Concluído", tone: "success" },
     ],
   },
   Utilizadores: {
     stats: [
-      { label: "Utilizadores ativos", value: "138", hint: "No sistema" },
-      { label: "Perfis definidos", value: "09", hint: "Por função" },
-      { label: "Acessos aprovados", value: "97%", hint: "Últimos 7 dias" },
+      { label: "Utilizadores Ativos", value: "138", hint: "Contas registadas" },
+      { label: "Perfis de Acesso", value: "05", hint: "Níveis de permissão" },
+      { label: "Sessões Ativas", value: "24", hint: "Utilizadores online" },
     ],
     rows: [
-      { id: "USR-014", description: "Reset de senha do turno A", date: "04/11/2026", status: "Aprovado", tone: "success" },
-      { id: "USR-039", description: "Pedido de acesso de operador", date: "04/11/2026", status: "Pendente", tone: "warning" },
-      { id: "USR-065", description: "Revogação de perfil", date: "03/11/2026", status: "Concluído", tone: "neutral" },
+      { id: "USR-014", description: "Operador de Painel - Turno A", date: "04/11/2026", status: "Ativo", tone: "success" },
+      { id: "USR-039", description: "Engenheiro de Manutenção Mecânica", date: "04/11/2026", status: "Ativo", tone: "success" },
+      { id: "USR-065", description: "Supervisor de Turno e Operações", date: "03/11/2026", status: "Ativo", tone: "success" },
+      { id: "USR-092", description: "Técnico de Instrumentação e Controlo", date: "02/11/2026", status: "Pendente", tone: "warning" },
     ],
   },
   Auditoria: {
     stats: [
-      { label: "Eventos registados", value: "2.418", hint: "Últimas 24h" },
-      { label: "Acessos críticos", value: "14", hint: "Requerem revisão" },
-      { label: "Integridade", value: "99.7%", hint: "Controle de alterações" },
+      { label: "Eventos Registados", value: "2.840", hint: "Últimas 24 horas" },
+      { label: "Ações Críticas", value: "12", hint: "Requerem verificação" },
+      { label: "Integridade dos Registos", value: "100%", hint: "Rastreabilidade completa" },
     ],
     rows: [
-      { id: "AUD-014", description: "Alteração de configuração de rede", date: "04/11/2026", status: "Auditado", tone: "success" },
-      { id: "AUD-091", description: "Login de utilizador externo", date: "04/11/2026", status: "Em revisão", tone: "warning" },
-      { id: "AUD-133", description: "Atualização de permissões", date: "03/11/2026", status: "Concluído", tone: "neutral" },
+      { id: "AUD-014", description: "Alteração de parâmetro de limite de alarme", date: "04/11/2026", status: "Auditado", tone: "success" },
+      { id: "AUD-091", description: "Acesso de utilizador fora do turno habitual", date: "04/11/2026", status: "Em Revisão", tone: "warning" },
+      { id: "AUD-133", description: "Atualização de permissões de utilizador", date: "03/11/2026", status: "Auditado", tone: "success" },
+      { id: "AUD-188", description: "Exportação de relatório técnico de paragem", date: "02/11/2026", status: "Auditado", tone: "success" },
     ],
   },
   Definições: {
     stats: [
-      { label: "Parâmetros ativos", value: "86", hint: "Configurações globais" },
-      { label: "Políticas em vigor", value: "12", hint: "Regras operacionais" },
-      { label: "Ajustes pendentes", value: "04", hint: "Requerem aprovação" },
+      { label: "Parâmetros Configurados", value: "86", hint: "Variáveis do sistema" },
+      { label: "Políticas Ativas", value: "14", hint: "Regras de negócio" },
+      { label: "Ajustes Pendentes", value: "02", hint: "Aguardam validação" },
     ],
     rows: [
-      { id: "CFG-003", description: "Ajuste de limites de produção", date: "04/11/2026", status: "Ativo", tone: "success" },
-      { id: "CFG-024", description: "Configuração de alertas", date: "04/11/2026", status: "Pendente", tone: "warning" },
-      { id: "CFG-041", description: "Proteções de acesso", date: "03/11/2026", status: "Padrão", tone: "neutral" },
+      { id: "CFG-003", description: "Limiares de alerta de vibração e temperatura", date: "04/11/2026", status: "Ativo", tone: "success" },
+      { id: "CFG-024", description: "Frequência de sincronização de dados", date: "04/11/2026", status: "Ativo", tone: "success" },
+      { id: "CFG-041", description: "Políticas de expiração e complexidade de senhas", date: "03/11/2026", status: "Ativo", tone: "success" },
+      { id: "CFG-068", description: "Configuração de notificações por email e SMS", date: "02/11/2026", status: "Pendente", tone: "warning" },
     ],
   },
 };
 
 const defaultContent = {
   stats: [
-    { label: "Registos totais", value: "128", hint: "Dados demonstrativos" },
-    { label: "Activos", value: "96", hint: "Dados demonstrativos" },
-    { label: "Pendentes", value: "12", hint: "Dados demonstrativos" },
+    { label: "Total de Registos", value: "128", hint: "Base de dados" },
+    { label: "Registos Ativos", value: "96", hint: "Em operação" },
+    { label: "Pendentes", value: "12", hint: "Requerem ação" },
   ],
   rows: [
-    { id: "REG-001", description: "Registo demonstrativo 01", date: "03/11/2026", status: "Activo", tone: "success" },
-    { id: "REG-002", description: "Registo demonstrativo 02", date: "02/11/2026", status: "Pendente", tone: "warning" },
-    { id: "REG-003", description: "Registo demonstrativo 03", date: "01/11/2026", status: "Arquivado", tone: "neutral" },
+    { id: "REG-001", description: "Registo operacional 01", date: "04/11/2026", status: "Ativo", tone: "success" },
+    { id: "REG-002", description: "Registo operacional 02", date: "03/11/2026", status: "Pendente", tone: "warning" },
+    { id: "REG-003", description: "Registo operacional 03", date: "02/11/2026", status: "Concluído", tone: "success" },
   ],
 };
 
+const moduleCodes = {
+  Equipamentos: "EQUIPMENTS", "Manutenção": "MAINTENANCE", Incidentes: "SOC",
+  Execuções: "EXECUTIONS", Relatórios: "REPORTS", Auditoria: "AUDIT",
+};
+
 function GenericPage({ title, subtitle }) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterTone, setFilterTone] = useState("all");
+
   const currentContent = moduleContent[title] || defaultContent;
 
+  const filteredRows = currentContent.rows.filter((row) => {
+    const matchesSearch =
+      row.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      row.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      row.status.toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesTone = filterTone === "all" || row.tone === filterTone;
+
+    return matchesSearch && matchesTone;
+  });
+
   return (
-    <>
+    <div className="page-content">
+      {/* CABEÇALHO */}
       <div className="page-heading">
-        <div><span className="eyebrow">MÓDULO DA PLATAFORMA</span><h1>{title}</h1><p>{subtitle}</p></div>
-        <button className="primary-button" onClick={() => alert("Esta função será implementada numa próxima etapa.")}>＋ Novo registo</button>
+        <div>
+          <span className="eyebrow">MÓDULO OPERACIONAL</span>
+          <h1>{title}</h1>
+          <p>{subtitle}</p>
+        </div>
+
+        <ProtectedComponent module={moduleCodes[title] || "DASHBOARD"} action="CREATE">
+        <button
+          type="button"
+          className="primary-button"
+          onClick={() => alert(`A criar novo registo no módulo ${title}...`)}
+        >
+          <Plus size={16} />
+          <span>Novo Registo</span>
+        </button>
+        </ProtectedComponent>
       </div>
 
+      {/* CARDS DE ESTATÍSTICA */}
       <div className="generic-stats">
         {currentContent.stats.map((stat) => (
           <article key={stat.label} className="metric-card">
             <span>{stat.label}</span>
-            <strong>{stat.value}</strong>
+            <strong className="metric-value">{stat.value}</strong>
             <small>{stat.hint}</small>
           </article>
         ))}
       </div>
 
-      <section className="panel table-panel generic-table">
-        <div className="panel-heading"><div><h3>Lista de registos</h3><p>Exemplo de apresentação dos dados deste módulo.</p></div><button className="secondary-button">⌕ Filtrar</button></div>
+      {/* FILTROS E PESQUISA */}
+      <div className="filter-bar">
+        <div className="filter-search-box">
+          <Search size={16} />
+          <input
+            type="text"
+            placeholder={`Pesquisar em ${title}...`}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+
+        <div className="filter-chips">
+          <button
+            type="button"
+            className={`chip-btn ${filterTone === "all" ? "active" : ""}`}
+            onClick={() => setFilterTone("all")}
+          >
+            Todos ({currentContent.rows.length})
+          </button>
+          <button
+            type="button"
+            className={`chip-btn ${filterTone === "success" ? "active" : ""}`}
+            onClick={() => setFilterTone("success")}
+          >
+            Operacionais / Concluídos
+          </button>
+          <button
+            type="button"
+            className={`chip-btn ${filterTone === "warning" ? "active" : ""}`}
+            onClick={() => setFilterTone("warning")}
+          >
+            Em Revisão / Atenção
+          </button>
+        </div>
+      </div>
+
+      {/* TABELA DE DADOS */}
+      <section className="panel table-panel">
+        <div className="panel-heading">
+          <div>
+            <h3>Lista de Registos</h3>
+            <p>Registos cadastrados e estado operacional</p>
+          </div>
+          <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
+            A exibir {filteredRows.length} de {currentContent.rows.length} registos
+          </span>
+        </div>
+
         <div className="table-wrap">
           <table>
-            <thead><tr><th>IDENTIFICADOR</th><th>DESCRIÇÃO</th><th>DATA</th><th>ESTADO</th></tr></thead>
+            <thead>
+              <tr>
+                <th>IDENTIFICADOR</th>
+                <th>DESCRIÇÃO</th>
+                <th>DATA</th>
+                <th>ESTADO</th>
+                <th>AÇÕES</th>
+              </tr>
+            </thead>
             <tbody>
-              {currentContent.rows.map((row) => (
+              {filteredRows.map((row) => (
                 <tr key={row.id}>
-                  <td>{row.id}</td>
-                  <td>{row.description}</td>
+                  <td>
+                    <span className="tag-code">{row.id}</span>
+                  </td>
+                  <td>
+                    <strong>{row.description}</strong>
+                  </td>
                   <td>{row.date}</td>
-                  <td><span className={`badge ${row.tone}`}>{row.status}</span></td>
+                  <td>
+                    <span className={`badge ${row.tone}`}>{row.status}</span>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => alert(`Acedendo aos detalhes de ${row.id}...`)}
+                    >
+                      Detalhes <ArrowRight size={13} style={{ display: "inline", verticalAlign: "middle" }} />
+                    </button>
+                  </td>
                 </tr>
               ))}
+              {filteredRows.length === 0 && (
+                <tr>
+                  <td colSpan={5} style={{ textAlign: "center", padding: "30px", color: "var(--text-muted)" }}>
+                    Nenhum registo encontrado para os termos pesquisados.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
       </section>
-      <p className="demo-disclaimer">Os dados apresentados são fictícios e servem apenas para demonstrar o design.</p>
-    </>
+    </div>
   );
 }
 

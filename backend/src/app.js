@@ -1,30 +1,51 @@
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
+import helmet from "helmet";
+import morgan from "morgan";
 
-import authRoutes from "./routes/auth.routes.js";
-import healthRoutes from "./routes/health.routes.js";
+import { readEnvironment } from "./config/environment.js";
+import { notFoundHandler, errorHandler } from "./shared/http/error-handler.js";
 
-dotenv.config();
+// Módulos
+import healthRoutes from "./modules/health/health.routes.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+import setupRoutes from "./modules/setup/setup.routes.js";
+import usersRoutes from "./modules/users/users.routes.js";
+import rolesRoutes from "./modules/roles/roles.routes.js";
 
+const env = readEnvironment();
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+// --- Segurança e transporte ---
+app.use(helmet());
+app.use(
+  cors({
+    origin: env.frontendUrl,
+    credentials: true,
+  }),
+);
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true }));
+app.use(morgan(env.nodeEnv === "production" ? "combined" : "dev"));
 
-app.get("/", (req, res) => {
+// --- Raiz informativa ---
+app.get("/", (_req, res) =>
   res.json({
     name: "Plataforma de Gestão Industrial API",
     status: "online",
     version: "1.0.0",
-  });
-});
+  }),
+);
 
+// --- Rotas ---
 app.use("/api", healthRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/setup", setupRoutes);
+app.use("/api/users", usersRoutes);
+app.use("/api/admin/roles", rolesRoutes);
 
-app.use((req, res) => {
-  res.status(404).json({ message: "Rota não encontrada." });
-});
+// --- Tratamento de erros centralizado ---
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;

@@ -70,30 +70,44 @@ A plataforma pretende facilitar a gestão de equipamentos, o acompanhamento das 
 
 ## Estrutura do projecto
 
-- `src/` - frontend em React/Vite
-- `backend/` - backend em Node.js com Express
-- `public/` - assets públicos
-- `Diagramas/` - diagramas e documentação visual
+- `src/` - frontend em React/Vite (Dashboard, Módulos, Layouts e Estilos)
+- `backend/` - backend em Node.js com Express, Sequelize ORM e MySQL
+- `public/` - assets públicos (ícones, logos, animações SVG/JSON)
+- `Diagramas/` - diagramas de caso de uso, sequência e modelo EER
+- `GUIA_DO_INICIANTE.md` - manual passo a passo com tutoriais e receitas para iniciantes
 
-## Backend Node.js
+## Como Executar
 
-A estrutura base do backend foi organizada em `backend/` para receber a API em Node.js:
+### 1. Iniciar o Frontend (React + Vite)
+```bash
+npm run dev
+```
+Abra [http://localhost:5173](http://localhost:5173) no navegador.
 
-- `backend/src/app.js` - configuração da aplicação Express
-- `backend/src/server.js` - inicialização do servidor
-- `backend/src/routes/` - rotas da API
-- `backend/src/controllers/` - lógica dos endpoints
-- `backend/src/services/` - regras de negócio
-- `backend/src/middleware/` - middlewares
-- `backend/src/config/` - configuração e ambiente
-- `backend/src/utils/` - utilitários
+### 2. Iniciar o Backend (Node.js + Express)
+```bash
+npm run backend:dev
+```
+A API ficará disponível em [http://localhost:3000](http://localhost:3000).
 
-## Login fictício
+## Configuração Inicial e Acesso
 
-O login do frontend agora valida credenciais demo reais no navegador para evitar que qualquer input entre na plataforma. O utilizador de demonstração é:
+Não existem credenciais de demonstração nem registo público. Quando a base de dados estiver configurada e ainda não tiver utilizadores, aceda a `/setup` para criar o primeiro administrador. Depois, utilize essa conta na página de login.
 
-- Utilizador: `admin@empresa.ao`
-- Palavra-passe: `admin123`
+## Backend Node.js e API REST
 
-A autenticação real ainda não existe no backend, por isso esta é uma simulação local apenas para desenvolvimento do front-end e da estrutura do projecto.
+A API em `backend/` dispõe de:
+- `backend/src/server.js` - inicialização do servidor e validação do banco
+- `backend/src/app.js` - configuração do Express, middlewares (CORS, JSON) e rotas
+- `backend/src/config/database.js` - conexão com MySQL via Sequelize ORM
+- `backend/src/config/init-db.js` - sincronização automática das tabelas
+- `backend/src/models/User.js` - modelo de dados de utilizadores
+- `backend/src/services/auth.service.js` - hash de senhas (bcrypt) e tokens JWT
+- `backend/src/controllers/auth.controller.js` - controladores de login e identidade autenticada
+- `backend/src/middleware/auth.middleware.js` - proteção de rotas privadas com JWT
+- `backend/src/routes/auth.routes.js` - endpoints POST `/api/auth/login` e GET `/api/auth/me`
+- `backend/src/routes/setup.routes.js` - bootstrap protegido por estado e transação do primeiro ADMIN
+- `backend/src/routes/users.routes.js` - gestão de contas exclusiva para ADMIN
+- `backend/src/routes/health.routes.js` - endpoint GET `/api/health`
 
+Para instruções passo a passo sobre como criar novas páginas, adicionar rotas e modificar dados, consulte o [GUIA_DO_INICIANTE.md](file:///home/lourivaldo/Estudos/platafoorma_de_gestao_industrial/GUIA_DO_INICIANTE.md).
