@@ -1,0 +1,22 @@
+import { Router } from "express";
+import { requireAuth, requirePermission, requireRole } from "../../shared/http/auth.middleware.js";
+import { asyncHandler } from "../../shared/http/async-handler.js";
+import * as controller from "./exports.controller.js";
+
+const router = Router();
+router.use(requireAuth, requirePermission("REPORTS", "VIEW"));
+router.get("/modules", asyncHandler(controller.modulesController));
+router.get("/modules/:module/fields", asyncHandler(controller.fieldsController));
+router.post("/preview", requirePermission("REPORTS", "CREATE"), asyncHandler(controller.previewController));
+router.get("/templates", asyncHandler(controller.listTemplatesController));
+router.post("/templates", requirePermission("REPORTS", "CREATE"), asyncHandler(controller.createTemplateController));
+router.put("/templates/:id", requirePermission("REPORTS", "CREATE"), asyncHandler(controller.updateTemplateController));
+router.delete("/templates/:id", requirePermission("REPORTS", "CREATE"), asyncHandler(controller.deleteTemplateController));
+router.get("/settings", requireRole("ADMIN"), asyncHandler(controller.settingsController));
+router.put("/settings", requireRole("ADMIN"), asyncHandler(controller.updateSettingsController));
+router.get("/", asyncHandler(controller.listController));
+router.post("/", requirePermission("REPORTS", "CREATE"), asyncHandler(controller.createController));
+router.get("/:id/download", asyncHandler(controller.downloadController));
+router.get("/:id", asyncHandler(controller.getController));
+router.delete("/:id", requirePermission("REPORTS", "CREATE"), asyncHandler(controller.deleteController));
+export default router;

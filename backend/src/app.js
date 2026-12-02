@@ -12,6 +12,7 @@ import authRoutes from "./modules/auth/auth.routes.js";
 import setupRoutes from "./modules/setup/setup.routes.js";
 import usersRoutes from "./modules/users/users.routes.js";
 import rolesRoutes from "./modules/roles/roles.routes.js";
+import exportsRoutes from "./modules/exports/exports.routes.js";
 
 const env = readEnvironment();
 const app = express();
@@ -43,6 +44,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/setup", setupRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/admin/roles", rolesRoutes);
+app.use("/api/exports", exportsRoutes);
 
 // --- Tratamento de erros centralizado ---
 app.use(notFoundHandler);
